@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI CV Maker</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/analyzer.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+ 
+<body class="auth-locked">
+  <section class="login-shell" id="loginShell">
+    <div class="login-card">
+      <div class="eyebrow">Secure Access</div>
+      <h1>Login to AI CV Maker</h1>
+      <p>Use your email address or phone number. A demo OTP will appear on screen for this static version.</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Login method">
+        <button type="button" class="auth-tab active" id="emailLoginTab" data-login-type="email">Email</button>
+        <button type="button" class="auth-tab" id="phoneLoginTab" data-login-type="phone">Phone</button>
+      </div>
+
+      <label for="loginName">Full name</label>
+      <input type="text" id="loginName" placeholder="Your name">
+
+      <label for="loginIdentity" id="loginIdentityLabel">Email address</label>
+      <input type="text" id="loginIdentity" placeholder="name@example.com">
+
+      <button type="button" class="full-login-btn" id="sendOtpBtn">Send OTP</button>
+
+      <div class="otp-panel" id="otpPanel" style="display:none">
+        <label for="otpInput">Enter OTP</label>
+        <input type="text" id="otpInput" inputmode="numeric" maxlength="6" placeholder="6 digit OTP">
+        <button type="button" class="full-login-btn" id="verifyOtpBtn">Verify and continue</button>
+      </div>
+
+      <div class="auth-status" id="authStatus"></div>
+    </div>
+  </section>
+
+  <div class="site-shell" id="siteShell">
+    <button type="button" class="side-menu-toggle" id="menuToggle" aria-label="Open menu">...</button>
+  <div class="sidebar-overlay" id="sideOverlay"></div>
+  <aside class="side-nav" id="sideNav" aria-label="Website navigation">
+    <div class="side-nav-head">
+      <div>
+        <span class="side-brand">AI CV Maker</span>
+        <small>Navigation</small>
+      </div>
+      <button type="button" class="side-close" id="sideClose" aria-label="Close menu">x</button>
+    </div>
+    <button type="button" class="side-nav-btn active" id="tabHome" data-section="home" onclick="switchTab('home')">Home</button>
+    <button type="button" class="side-nav-btn" id="tabBuild" data-section="build" onclick="switchTab('build')">Build Resume</button>
+    <button type="button" class="side-nav-btn" id="tabAnalyse" data-section="analyse" onclick="switchTab('analyse')">Analyse Resume</button>
+    <button type="button" class="side-nav-btn" id="tabAbout" data-section="about" onclick="switchTab('about')">About</button>
+    <button type="button" class="side-nav-btn" id="tabContact" data-section="contact" onclick="switchTab('contact')">Contact Us</button>
+    <button type="button" class="side-nav-btn admin-only" id="tabAdmin" data-section="admin" onclick="switchTab('admin')">Admin Panel</button>
+  </aside>
+
+  <section class="home-section page-section" id="homeTab">
+    <header class="header">
+      <div class="eyebrow">Smart Resume Builder</div>
+      <h1>AI CV Maker</h1>
+      <p>Build a polished resume, analyse it against job roles, and manage your career documents from one simple workspace.</p>
+      <div class="home-actions">
+        <button type="button" onclick="switchTab('build')">Build Resume</button>
+        <button type="button" class="btn-secondary" onclick="switchTab('analyse')">Analyse Resume</button>
+      </div>
+      <div class="user-session"><span id="currentUserLabel"></span><button type="button" id="logoutBtn" class="btn-secondary">Logout</button></div>
+    </header>
+
+    <div class="section-grid feature-grid">
+      <article class="section-card"><h3>Guided Builder</h3><p>Step-by-step resume creation with personal details, education, experience, projects, skills, and preview.</p></article>
+      <article class="section-card"><h3>Resume Analysis</h3><p>Upload a PDF and compare it with a job description or target job title.</p></article>
+      <article class="section-card"><h3>Admin Tools</h3><p>Review users, uploads, analytics, and site content from one control panel.</p></article>
+    </div>
+  </section>
+  <!-- Build CV tab -->
+  <main class="app page-section" id="buildTab" style="display:none">
+    <div class="steps" id="stepsContainer">
+      <div class="step active">1</div>
+      <div class="step">2</div>
+      <div class="step">3</div>
+      <div class="step">4</div>
+      <div class="step">5</div>
+      <div class="step">6</div>
+    </div>
+ 
+    <section id="stepContent"></section>
+ 
+    <div class="nav-buttons">
+      <button id="prevBtn" type="button">Back</button>
+      <button id="nextBtn" type="button">Next</button>
+    </div>
+  </main>
+ 
+  <!-- Analyse CV tab -->
+  <main class="app analyser-app page-section" id="analyseTab" style="display:none">
+    <div class="analyser-hero">
+      <h2>AI Resume Analyser</h2>
+      <p>Upload your CV and get an instant ATS score, missing skills, grammar fixes, and job match analysis.</p>
+    </div>
+ 
+    <!-- Upload section -->
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">CV</div>
+      <p class="upload-title">Drop your CV here</p>
+      <p class="upload-sub">PDF files only</p>
+      <input type="file" id="cvUpload" accept=".pdf" style="display:none">
+      <button type="button" class="upload-btn" onclick="document.getElementById('cvUpload').click()">Browse File</button>
+    </div>
+    <div class="file-info" id="fileInfo" style="display:none">
+      <span id="fileName"></span>
+      <button type="button" class="remove-file" onclick="removeFile()">x</button>
+    </div>
+ 
+    <!-- Job description section -->
+    <div class="jd-section">
+      <div class="jd-tabs">
+        <button type="button" class="jd-tab active" id="jdTabPaste" onclick="switchJDTab('paste')">Paste Job Description</button>
+        <button type="button" class="jd-tab" id="jdTabTitle" onclick="switchJDTab('title')">Enter Job Title</button>
+      </div>
+ 
+      <div id="jdPasteArea">
+        <textarea id="jobDescription" placeholder="Paste the full job description here..."></textarea>
+      </div>
+ 
+      <div id="jdTitleArea" style="display:none">
+        <input type="text" id="jobTitle" placeholder="e.g. Frontend Developer, Data Analyst, Marketing Manager">
+      </div>
+    </div>
+ 
+    <!-- Analyse button -->
+    <button type="button" class="analyse-btn" id="analyseBtn" onclick="runAnalysis()">
+      Analyse My CV
+    </button>
+ 
+    <div class="analyse-status" id="analyseStatus" style="display:none"></div>
+ 
+    <!-- Results -->
+    <div class="results" id="results" style="display:none">
+ 
+      <!-- ATS Score -->
+      <div class="result-card score-card">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+              id="scoreArc" style="transform:rotate(-90deg);transform-origin:center"/>
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#14b8a6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="score-text">
+            <span class="score-number" id="atsScore">0</span>
+            <span class="score-label">ATS Score</span>
+          </div>
+        </div>
+        <div class="score-meta">
+          <h3>ATS Compatibility</h3>
+          <p id="atsVerdict"></p>
+        </div>
+      </div>
+ 
+      <!-- Job Match -->
+      <div class="result-card match-card">
+        <div class="match-header">
+          <span class="match-icon">&gt;</span>
+          <h3>Job Match</h3>
+          <span class="match-percent" id="jobMatch">0%</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-bar" id="matchBar"></div>
+        </div>
+        <p id="matchNote"></p>
+      </div>
+ 
+      <!-- Missing Skills -->
+      <div class="result-card">
+        <h3>! Missing Skills</h3>
+        <div class="tags" id="missingSkills"></div>
+      </div>
+ 
+      <!-- Grammar Fixes -->
+      <div class="result-card">
+        <h3>&gt; Grammar & Language Fixes</h3>
+        <ul class="fix-list" id="grammarFixes"></ul>
+      </div>
+ 
+      <!-- Suggestions -->
+      <div class="result-card">
+        <h3>&gt; Overall Suggestions</h3>
+        <ul class="fix-list" id="suggestions"></ul>
+      </div>
+ 
+    </div>
+  </main>
+
+  <section class="page-section info-section" id="aboutTab" style="display:none">
+    <div class="section-header">
+      <p class="admin-kicker">About</p>
+      <h2>About AI CV Maker</h2>
+      <p>AI CV Maker helps students, freshers, and job seekers create structured resumes and understand how well their resume matches a role.</p>
+    </div>
+    <div class="section-grid two-info">
+      <article class="section-card"><h3>What it does</h3><p>The builder collects your details in focused steps and turns them into a clean resume preview ready for printing or PDF export.</p></article>
+      <article class="section-card"><h3>Why it helps</h3><p>The analyser gives ATS score, job match, missing skills, grammar fixes, and suggestions so you can improve before applying.</p></article>
+    </div>
+  </section>
+
+  <section class="page-section info-section" id="contactTab" style="display:none">
+    <div class="section-header">
+      <p class="admin-kicker">Contact</p>
+      <h2>Contact Us</h2>
+      <p>Send feedback, questions, or template requests. Messages are saved locally in this browser for the demo.</p>
+    </div>
+    <div class="contact-layout">
+      <form class="contact-form" id="contactForm">
+        <input type="text" id="contactName" placeholder="Your name" required>
+        <input type="email" id="contactEmail" placeholder="Email address" required>
+        <textarea id="contactMessage" placeholder="How can we helpx" required></textarea>
+        <button type="submit" class="full-btn">Send message</button>
+        <div class="auth-status" id="contactStatus"></div>
+      </form>
+      <div class="section-card contact-card">
+        <h3>Support</h3>
+        <p>Email: support@aicvmaker.local</p>
+        <p>Hours: Monday to Friday, 9 AM to 6 PM</p>
+      </div>
+    </div>
+  </section>
+  <!-- Admin tab -->
+  <main class="admin-shell page-section" id="adminTab" style="display:none">
+    <section class="admin-panel">
+      <div class="admin-topbar">
+        <div>
+          <p class="admin-kicker">Admin Control Center</p>
+          <h2>Website Overview</h2>
+        </div>
+        <button type="button" class="btn-secondary" id="seedAdminData">Reset sample data</button>
+      </div>
+
+      <div class="admin-nav" aria-label="Admin sections">
+        <button type="button" class="admin-nav-btn active" data-admin-view="dashboard">Dashboard</button>
+        <button type="button" class="admin-nav-btn" data-admin-view="users">Users</button>
+        <button type="button" class="admin-nav-btn" data-admin-view="resumes">Resume Moderation</button>
+        <button type="button" class="admin-nav-btn" data-admin-view="analytics">Analytics</button>
+        <button type="button" class="admin-nav-btn" data-admin-view="content">Content</button>
+      </div>
+
+      <section class="admin-view active" id="adminDashboard">
+        <div class="metric-grid" id="adminMetrics"></div>
+        <div class="admin-grid two-col">
+          <div class="admin-block"><div class="block-header"><h3>Most common skills</h3></div><div class="skill-cloud" id="skillCloud"></div></div>
+          <div class="admin-block"><div class="block-header"><h3>Traffic stats</h3></div><div class="traffic-list" id="trafficStats"></div></div>
+        </div>
+      </section>
+
+      <section class="admin-view" id="adminUsers">
+        <div class="admin-block">
+          <div class="block-header"><h3>User Management</h3><span id="userCount"></span></div>
+          <div class="table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Role</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="admin-view" id="adminResumes">
+        <div class="admin-block">
+          <div class="block-header"><h3>Resume Moderation</h3><span>Spam/fake uploads are flagged automatically</span></div>
+          <div class="moderation-tools"><input type="text" id="resumeOwner" placeholder="Uploader name"><input type="text" id="resumeTitle" placeholder="Resume title"><button type="button" id="addResumeUpload">Add upload</button></div>
+          <div class="resume-list" id="resumeList"></div>
+        </div>
+      </section>
+
+      <section class="admin-view" id="adminAnalytics">
+        <div class="admin-grid two-col">
+          <div class="admin-block"><div class="block-header"><h3>Usage reports</h3></div><div class="chart-list" id="usageChart"></div></div>
+          <div class="admin-block"><div class="block-header"><h3>AI requests count</h3></div><div class="ai-count" id="aiRequestCount">0</div><p class="admin-note">Includes resume enhancement and CV analysis requests from this browser.</p></div>
+        </div>
+      </section>
+
+      <section class="admin-view" id="adminContent">
+        <div class="admin-grid three-col">
+          <div class="admin-block"><div class="block-header"><h3>Interview Questions</h3></div><textarea id="questionInput" placeholder="Add an interview question"></textarea><button type="button" class="full-btn" id="addQuestion">Add question</button><ul class="content-list" id="questionList"></ul></div>
+          <div class="admin-block"><div class="block-header"><h3>Resume Templates</h3></div><input type="text" id="templateInput" placeholder="Template name"><button type="button" class="full-btn" id="addTemplate">Add template</button><ul class="content-list" id="templateList"></ul></div>
+          <div class="admin-block"><div class="block-header"><h3>Skill Categories</h3></div><input type="text" id="skillCategoryInput" placeholder="Skill category"><button type="button" class="full-btn" id="addSkillCategory">Add category</button><ul class="content-list" id="skillCategoryList"></ul></div>
+        </div>
+      </section>
+    </section>
+  </main>
+ 
+  </div>
+ 
+  <script src="js/auth.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+
+
+
+
+
+

@@ -1,0 +1,6 @@
+# Ignore local API secret configuration
+js/config.js
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
